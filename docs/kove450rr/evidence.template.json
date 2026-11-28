@@ -1,0 +1,13 @@
+{
+  "vehicle_year": "",
+  "dashboard_firmware": "",
+  "official_app": "",
+  "iphone_model": "",
+  "ios_version": "",
+  "bluetooth_name": "",
+  "wifi_name": "",
+  "qr_text": "",
+  "advertised_services": [],
+  "gatt_services": [],
+  "ec_btp_rx_hex": []
+}

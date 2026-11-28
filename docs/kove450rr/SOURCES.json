@@ -1,0 +1,93 @@
+{
+  "prepared_on": "2026-11-28",
+  "timezone": "Asia/Shanghai",
+  "repositories": [
+    {
+      "directory": "CarWithin",
+      "url": "https://github.com/xmz28/CarWithin.git",
+      "revision": "cffbf58513558f5ad3976c7497a57d0f3eab1494",
+      "shallow": true,
+      "purpose": "adaptation base",
+      "license_file": "LICENSE"
+    },
+    {
+      "directory": "MOTO-HUB",
+      "url": "https://github.com/vincenzobpt/MOTO-HUB.git",
+      "revision": "16b14b80065ef0a5d58af5c77cd4aa4965267df6",
+      "shallow": true,
+      "purpose": "reference only",
+      "license_file": "LICENSE"
+    },
+    {
+      "directory": "KoveMirror-iOS",
+      "url": "https://github.com/MapaX/KoveMirror.git",
+      "revision": "e348d56045d1be554c3bd41df76ee047b909b73f",
+      "shallow": true,
+      "purpose": "reference only",
+      "license_file": "LICENSE"
+    },
+    {
+      "directory": "KoveMirror-Android",
+      "url": "https://github.com/nakturk/kovemirror.git",
+      "revision": "a8fcb16d2ce317ea21c8ce38931e855aa0d8ae6c",
+      "shallow": true,
+      "purpose": "reference only",
+      "license_file": null
+    },
+    {
+      "directory": "KoveMirror-cayco",
+      "url": "https://github.com/cayco/KoveMirror.git",
+      "revision": "138a6f82ae2183d3d1069a1d3a25236f2fe80389",
+      "shallow": true,
+      "purpose": "reference only",
+      "license_file": null
+    },
+    {
+      "directory": "MOTO-HUB-iOS-releases",
+      "url": "https://github.com/vincenzobpt/MOTO-HUB-IOS-releases.git",
+      "revision": "f7580d2d1488738cfbcc8e2910d4b002b87a6ce1",
+      "shallow": true,
+      "purpose": "reference only",
+      "license_file": null
+    }
+  ],
+  "source_files": [
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/EcBtpProtocol.kt",
+      "sha256_checkout_bytes": "7b5034993ffcefc8c1935f989a7ee20a16aa3c1984520b41a6774086ef112d49"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/EcBtpNetProtocol.kt",
+      "sha256_checkout_bytes": "a9ee2293ca1594869bb18c25a85ea4d7bfee9440d5a81c0a61bad7b7d4d68596"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/EcBtpNetLink.kt",
+      "sha256_checkout_bytes": "f65ef6f85daea025fc8be30c118cf2365aac2048b9a71bf641b47d75cf196a4b"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/PhoneHostedNetwork.kt",
+      "sha256_checkout_bytes": "20675f87144667b7bab40d5b73cc4136dd1364ab0d5702ec5e9d96b7a1e9a9e0"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/EasyConnClientIdentity.kt",
+      "sha256_checkout_bytes": "d7beab16232944455d774cd794b5bff66e6cc4668ab3570caa5aa6d72bf3eee2"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/EyLinkProtocol.kt",
+      "sha256_checkout_bytes": "3dbec7b8311f3d5f2fc43fbaf4bbe6f63930bedcc5d35b862fcdd3da59f57ca2"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/tbox/ThinkerRideProtocol.kt",
+      "sha256_checkout_bytes": "f60cdfe40cccfb12e5bf06b42135bc0979290a9977960ab86039ba6b81bdcbb2"
+    },
+    {
+      "path": "MOTO-HUB/apps/android/app/src/main/java/io/motohub/android/feature/pairing/TBoxQrPayload.kt",
+      "sha256_checkout_bytes": "8969256ccb47c8c2bcb68d65ad609e856bd84cc36efa600c00b631681f1e98bf"
+    }
+  ],
+  "upstream_links": {
+    "apple_wifi": "https://developer.apple.com/documentation/networkextension/nehotspotconfigurationmanager",
+    "moto_changelog": "https://motohub.techub.eu/changelog.html"
+  },
+  "vehicle_validation": "not performed"
+}

@@ -1,0 +1,135 @@
+name: Swift tests and unsigned iOS IPA
+
+'on':
+  workflow_dispatch:
+  push:
+    branches: [kove450rr-preparation, 'ci/kove450rr*']
+    paths:
+      - '.github/workflows/ios-unsigned.yml'
+      - 'App/**'
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'Tools/**'
+      - 'Package.swift'
+      - 'TDSCarKit.xcodeproj/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-tests:
+    name: Swift and protocol tests
+    runs-on: macos-15
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Record toolchain
+        run: |
+          mkdir -p build/logs
+          { sw_vers; xcodebuild -version; swift --version; } 2>&1 | tee build/logs/toolchain-tests.log
+      - name: Python tests and original profile invariants
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s Tools -p 'test_kove_*.py' -v 2>&1 | tee build/logs/python-tests.log
+          python3 -m unittest discover -s Tools -p 'test_package_unsigned_ipa.py' -v 2>&1 | tee build/logs/ipa-packager-tests.log
+          python3 Tools/verify_legacy62.py 2>&1 | tee build/logs/legacy-invariants.log
+      - name: EC-BTP Swift compile and smoke tests
+        run: |
+          set -o pipefail
+          bash Tools/test_kove_ecbtp.sh 2>&1 | tee build/logs/ecbtp-swift.log
+      - name: Swift Package tests
+        run: |
+          set -o pipefail
+          bash Tools/test.sh 2>&1 | tee build/logs/swift-package-tests.log
+      - name: Existing motorcycle protocol and TCP tests
+        run: |
+          set -o pipefail
+          bash Tools/test_motorcycle.sh 2>&1 | tee build/logs/motorcycle-tests.log
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: swift-test-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/logs/
+          if-no-files-found: warn
+          retention-days: 14
+
+  ios-build:
+    name: iPhone arm64 build
+    needs: swift-tests
+    # Still obtain compiler diagnostics if tests fail; an IPA is published only after tests pass.
+    if: ${{ !cancelled() }}
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      TDS_BUNDLE_IDENTIFIER: com.hanlinzhou.SameDeviceCarPlayPoC
+      TDS_DEVELOPMENT_TEAM: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Record toolchain and source revision
+        run: |
+          mkdir -p build/logs build/artifacts
+          { sw_vers; xcodebuild -version; xcodebuild -showsdks; swift --version; git rev-parse HEAD; } 2>&1 | tee build/logs/toolchain-build.log
+      - name: Generate Xcode project without accessory credentials
+        run: |
+          set -o pipefail
+          python3 Tools/check_ci_identity.py
+          python3 Tools/generate_project.py 2>&1 | tee build/logs/generate-project.log
+          plutil -lint TDSCarKit.xcodeproj/project.pbxproj
+      - name: Compile unsigned iPhone application
+        run: |
+          set -o pipefail
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ios -resultBundlePath build/ios-build.xcresult \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            PRODUCT_BUNDLE_IDENTIFIER="$TDS_BUNDLE_IDENTIFIER" DEVELOPMENT_TEAM= \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= \
+            CODE_SIGN_ENTITLEMENTS= build 2>&1 | tee build/logs/xcodebuild-ios.log
+      - name: Package IPA after all tests passed
+        if: ${{ needs.swift-tests.result == 'success' }}
+        run: |
+          python3 Tools/package_unsigned_ipa.py \
+            --app build/ios/Build/Products/Release-iphoneos/TDSCarKit.app \
+            --output build/artifacts/CarWithin-kove450rr-prep-unsigned.ipa \
+            --revision "$GITHUB_SHA"
+      - name: Upload unsigned IPA and provenance
+        if: ${{ success() && needs.swift-tests.result == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: CarWithin-unsigned-IPA-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/artifacts/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Upload compiler logs and result bundle
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ios-build-logs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/logs/
+            build/ios-build.xcresult/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Build summary
+        if: always()
+        env:
+          TEST_RESULT: ${{ needs.swift-tests.result }}
+          BUILD_STATUS: ${{ job.status }}
+        run: |
+          python3 Tools/ci_build_summary.py
