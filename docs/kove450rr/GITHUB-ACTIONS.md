@@ -16,7 +16,7 @@
 
 ## 在自己的 fork 运行
 
-当前用户已选择在自己的 GitHub 账号下创建 `xmz28/CarWithin` 的 fork；实际远程操作还需要完成 GitHub 登录。GitHub CLI 已下载到本工作区 `.tools/cli/gh.exe`，来自官方发布并通过其 SHA-256 校验，不依赖系统安装。
+已创建用户的 fork：[latiaokong-lab/CarWithin](https://github.com/latiaokong-lab/CarWithin)，准备代码位于 `kove450rr-preparation` 分支。GitHub CLI 已完成授权；工作区 `.tools/cli/gh.exe` 来自官方发布并通过其 SHA-256 校验，不依赖系统安装。
 
 首次运行：创建 fork，确认其 Actions 可用，再将本地准备代码提交并推送到 `kove450rr-preparation` 分支。此分支的代码/工作流变更会触发 `push` 构建，`ci/kove450rr*` 分支也适用。不要将代码推送到上游作者的仓库。
 
@@ -42,4 +42,4 @@
 
 ## 当前验证状态
 
-本地已通过 21 项 Python 测试（14 项诊断 + 7 项打包器）、原有 6.2 栈/模式编号检查和 actionlint 工作流检查。Swift 测试、iOS 编译和 IPA 产出必须以实际 Actions run 为准；在完成 GitHub 登录并取得 run 链接前，不宣称云构建成功。
+本地和云端均通过 21 项 Python 测试（14 项诊断 + 7 项打包器），本地还通过原有 6.2 栈/模式编号检查和 actionlint 工作流检查。[首次 Actions run](https://github.com/latiaokong-lab/CarWithin/actions/runs/46122383215) 已完成新增 EC-BTP Swift 测试、已有仪表/TCP 测试和 iOS arm64 编译并产出 IPA。Swift Package 共 115 项测试，其中 113 项通过，2 项因未导入本地配件认证身份而跳过。详见 [验证记录](VALIDATION.md)。

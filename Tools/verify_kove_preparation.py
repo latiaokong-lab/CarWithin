@@ -10,8 +10,13 @@ app = Path(__file__).resolve().parents[1]
 workspace = app.parent
 manifest = json.loads((app / "docs/kove450rr/SOURCES.json").read_text(encoding="utf-8"))
 for repo in manifest["repositories"]:
-    revision = subprocess.check_output(["git", "-C", str(workspace / repo["directory"]), "rev-parse", "HEAD"], text=True).strip()
-    assert revision == repo["revision"], f"revision changed: {repo['directory']}"
+    checkout = workspace / repo["directory"]
+    if repo["directory"] == "CarWithin":
+        # This is the adaptation repository: subsequent commits must descend from the pinned base.
+        subprocess.run(["git", "-C", str(checkout), "merge-base", "--is-ancestor", repo["revision"], "HEAD"], check=True)
+    else:
+        revision = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True).strip()
+        assert revision == repo["revision"], f"reference revision changed: {repo['directory']}"
 for source in manifest["source_files"]:
     actual = hashlib.sha256((workspace / source["path"]).read_bytes()).hexdigest()
     assert actual == source["sha256_checkout_bytes"], f"source changed: {source['path']}"
@@ -28,5 +33,5 @@ for path in ["Sources/TDSCarKitCore/EcBtpProtocol.swift", "Sources/TDSCarKitCore
     assert ref in definitions and build in definitions
     assert ref in group.split(",") and build in phase.split(",")
     assert f"{build} = {{ isa = PBXBuildFile; fileRef = {ref}; }};" in project
-print(f"PASS provenance: {len(manifest['repositories'])} pinned repositories, {len(manifest['source_files'])} source hashes")
+print(f"PASS provenance: CarWithin descends from pinned base; {len(manifest['repositories']) - 1} pinned reference repositories, {len(manifest['source_files'])} source hashes")
 print("PASS static Xcode registration: two core sources, unique object IDs (Swift compilation NOT performed)")

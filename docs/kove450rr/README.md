@@ -1,10 +1,10 @@
 # 凯越 450RR 性能版适配准备
 
-截至 2026-11-28，本目录记录源码分析和离线准备。**没有实车连接、出画、锁屏续传或自动重连的验收结论，也没有可安装的适配版 IPA。**
+截至 2026-11-28，本目录记录源码分析和离线准备。**已通过 GitHub Actions 生成可供后续重签的未签名 iPhone IPA；没有实车连接、出画、锁屏续传或自动重连的验收结论。** 新增协议模块尚未接入实车链路，IPA 不是已完成 450RR 适配的发布版。
 
 当前分支 `kove450rr-preparation` 基于 CarWithin `cffbf58513558f5ad3976c7497a57d0f3eab1494`。项目下载到 `C:\Users\xshad\CodeBuddy\Kove450RR-CarWithin`，与原来的正字计数项目分开。各仓库版本和关键源文件哈希见 [SOURCES.json](SOURCES.json)。
 
-没有 Mac 时可使用新增的 [GitHub Actions 测试与未签名 IPA 构建流程](GITHUB-ACTIONS.md)。本地流程准备完成；是否已在云端执行，以实际 run 记录为准。
+没有 Mac 时可使用新增的 [GitHub Actions 测试与未签名 IPA 构建流程](GITHUB-ACTIONS.md)。[首次成功运行](https://github.com/latiaokong-lab/CarWithin/actions/runs/46122383215) 已验证 Swift 测试、iOS 编译和 IPA 打包，详细范围见 [验证记录](VALIDATION.md)。
 
 ## 源码结论
 
@@ -84,7 +84,7 @@ bash Tools/test_kove_ecbtp.sh
 bash Tools/test_motorcycle.sh
 ```
 
-本次环境为 Windows，没有 Swift/Xcode，未执行上述 Swift 测试或 iOS 编译。Python 通过只证明离线诊断工具及其参考帧解析行为，不证明 Swift 编译、蓝牙互通或实车投屏。
+本机环境为 Windows，没有 Swift/Xcode。上述 Swift 测试与 iOS 编译已在 GitHub Actions 的 macOS runner 执行；测试、编译和打包成功仍不证明蓝牙互通或实车投屏。
 
 ## 收到实车资料后的顺序
 
@@ -94,7 +94,7 @@ bash Tools/test_motorcycle.sh
 4. 用测试画面验证编码、方向和帧率，再接 CarPlay 的 H.264 输出；分辨率跟协商走。
 5. 验证高德/苹果地图、蜂窝数据、导航语音与蓝牙音频路由，随后做锁屏、网络中断、仪表断电和地址变化后的恢复测试。
 
-不为未确认的车型添加“已支持”菜单，也不将纯协议测试、上游 Android 的成功或其他凯越车型的反馈写成这台 450RR 的成功。
+不为未确认的车型添加“已支持”菜单，也不将纯协议测试、iOS 编译、上游 Android 的成功或其他凯越车型的反馈写成这台 450RR 的成功。
 
 ## 许可证与来源
 
